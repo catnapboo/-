@@ -261,4 +261,154 @@
       { id: 'B1', label: 'B1', size: '1000 × 707 мм', groups: ['B'], info: 'половина B0, всё ещё для тех, кто не любит мелочиться.' },
       { id: 'B2', label: 'B2', size: '707 × 500 мм', groups: ['B'], info: 'средний крупняк между плакатом и стеной.' },
       { id: 'B3', label: 'B3', size: '500 × 353 мм', groups: ['B'], info: 'чуть просторнее A3, без драмы.' },
-      { id: 'B4', label: 'B
+      { id: 'B4', label: 'B4', size: '353 × 250 мм', groups: ['B'], info: 'чуть шире A4, когда хочется «ну капельку посвободнее».' },
+      { id: 'B5', label: 'B5', size: '250 × 176 мм', groups: ['B'], info: 'между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
+      { id: 'B6', label: 'B6', size: '176 × 125 мм', groups: ['B'], info: 'компактный карманный формат с запасом относительно A6.' },
+
+      { id: 'custom', label: 'Свой вариант', size: 'мм / см / px', groups: ['popular', 'A', 'B'], info: 'если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+    ];
+
+    let activeGroup = null;
+    let selectedId = null;
+
+    function pickPhrase(list, key) {
+      let prev = -1;
+      try { prev = Number(localStorage.getItem(key)); } catch (_) {}
+      const pool = list.map((_, i) => i).filter((i) => i !== prev);
+      const idx = pool[Math.floor(Math.random() * pool.length)];
+      try { localStorage.setItem(key, String(idx)); } catch (_) {}
+      return list[idx];
+    }
+
+    const screenHome = document.getElementById('screenHome');
+    const screenPrint = document.getElementById('screenPrint');
+    const groupsGrid = document.getElementById('groupsGrid');
+    const formatsGrid = document.getElementById('formatsGrid');
+    const backToGroups = document.getElementById('backToGroups');
+    const searchFallback = document.getElementById('searchFallback');
+    const filterInput = document.getElementById('filterInput');
+    const statusText = document.getElementById('statusText');
+
+    document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'last_hero_phrase_index');
+
+    function renderFormats() {
+      const q = searchFallback.open ? filterInput.value.trim().toLowerCase() : '';
+      const showGrid = Boolean(activeGroup) || Boolean(q);
+
+      groupsGrid.classList.toggle('hidden', showGrid);
+      formatsGrid.classList.toggle('hidden', !showGrid);
+      backToGroups.classList.toggle('hidden', !activeGroup);
+
+      if (!showGrid) return;
+
+      const list = FORMATS.filter((item) => {
+        if (q) return `${item.label} ${item.size}`.toLowerCase().includes(q);
+        return item.groups.includes(activeGroup);
+      });
+
+      formatsGrid.innerHTML = '';
+      if (list.length === 0) {
+        formatsGrid.innerHTML = '<div class="status">Ничего не нашлось — попробуй другой запрос.</div>';
+        return;
+      }
+
+      list.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'format-card';
+        card.dataset.id = item.id;
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'format-btn' + (selectedId === item.id ? ' selected' : '');
+        btn.textContent = `${item.label} · ${item.size}`;
+        btn.addEventListener('click', () => {
+          selectedId = item.id;
+          statusText.textContent = `Выбран формат: ${item.label} (${item.size})`;
+          renderFormats();
+        });
+
+        const infoBtn = document.createElement('button');
+        infoBtn.type = 'button';
+        infoBtn.className = 'info-btn';
+        infoBtn.textContent = 'i';
+        infoBtn.setAttribute('aria-label', `Подсказка для ${item.label}`);
+        infoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = card.classList.contains('show-info');
+          document.querySelectorAll('.format-card').forEach((c) => c.classList.remove('show-info'));
+          if (!open) card.classList.add('show-info');
+        });
+
+        const tip = document.createElement('div');
+        tip.className = 'tooltip';
+        if (item.id === 'custom') {
+          tip.textContent = `Свой вариант — ${item.info}`;
+        } else {
+          tip.innerHTML = `${item.label} — ${item.size} — ${item.info}`;
+        }
+
+        tip.querySelectorAll('.jump-link').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activeGroup = 'A';
+            searchFallback.open = false;
+            filterInput.value = '';
+            renderFormats();
+            const target = formatsGrid.querySelector(`.format-card[data-id="${link.dataset.jump}"]`);
+            if (target) {
+              target.classList.add('show-info', 'highlight');
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              setTimeout(() => target.classList.remove('highlight'), 1200);
+            }
+          });
+        });
+
+        top.appendChild(btn);
+        top.appendChild(infoBtn);
+        card.appendChild(top);
+        card.appendChild(tip);
+        formatsGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.path-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.route === 'print') {
+          activeGroup = null;
+          document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES, 'last_print_phrase_index');
+          renderFormats();
+          screenHome.classList.add('hidden');
+          screenPrint.classList.remove('hidden');
+        }
+      });
+    });
+
+    document.getElementById('backToHome').addEventListener('click', () => {
+      activeGroup = null;
+      screenPrint.classList.add('hidden');
+      screenHome.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.group-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeGroup = btn.dataset.group;
+        renderFormats();
+      });
+    });
+
+    backToGroups.addEventListener('click', () => {
+      activeGroup = null;
+      renderFormats();
+    });
+
+    searchFallback.addEventListener('toggle', () => {
+      if (!searchFallback.open) filterInput.value = '';
+      renderFormats();
+    });
+    filterInput.addEventListener('input', renderFormats);
+  </script>
+</body>
+</html>
