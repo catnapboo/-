@@ -16,18 +16,25 @@
       color: #f4f4f6;
       font-family: system-ui, -apple-system, sans-serif;
     }
-    .hero {
+    .screen {
       width: 100%;
       max-width: 680px;
       display: grid;
-      gap: 36px;
+      gap: 28px;
       text-align: center;
     }
-    h1 {
+    .hidden { display: none; }
+    h1, h2 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 38px);
+      font-size: clamp(24px, 4vw, 36px);
       font-weight: 600;
       line-height: 1.25;
+    }
+    .subtitle {
+      margin: 8px 0 0;
+      color: #a6a6b3;
+      font-size: 16px;
+      line-height: 1.4;
     }
     .paths {
       display: grid;
@@ -52,10 +59,107 @@
     }
     .path-btn:hover { border-color: #6b6b78; }
     .arrow { font-size: 20px; }
+
+    .back-btn {
+      justify-self: start;
+      padding: 8px 14px;
+      border: 1px solid #32323a;
+      border-radius: 10px;
+      background: transparent;
+      color: #d4d4dc;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .back-btn:hover { border-color: #6b6b78; }
+
+    .formats-list {
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+    .format-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .format-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: 1px solid #32323a;
+      border-radius: 12px;
+      background: #1e1e24;
+      color: inherit;
+      font-size: 17px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .format-btn:hover,
+    .format-btn.highlight {
+      border-color: #9e9eb2;
+    }
+    .format-btn.selected {
+      border-color: #f4f4f6;
+      background: #2a2a33;
+    }
+    .info-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #3e3e48;
+      background: #1e1e24;
+      color: #d4d4dc;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .info-btn:hover { border-color: #8f8fa3; }
+
+    .tooltip {
+      grid-column: 1 / -1;
+      display: none;
+      padding: 12px 14px;
+      border: 1px solid #3e3e48;
+      border-radius: 10px;
+      background: #1a1a20;
+      color: #d8d8e2;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .format-row.show-info .tooltip {
+      display: block;
+    }
+    @media (hover: hover) {
+      .format-row:hover .tooltip {
+        display: block;
+      }
+    }
+    .jump-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #f4f4f6;
+      text-decoration: underline;
+      font: inherit;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 13px;
+      color: #8e8ea0;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
-  <main class="hero">
+  <!-- Экран 1: Заглавный -->
+  <main id="screenHome" class="screen">
     <h1 id="headline"></h1>
 
     <nav class="paths" aria-label="Выбор пути макета">
@@ -70,33 +174,178 @@
     </nav>
   </main>
 
+  <!-- Экран 2: Выбор формата печати -->
+  <section id="screenPrint" class="screen hidden" aria-label="Выбор формата печати">
+    <button id="backToHome" class="back-btn" type="button">← Назад</button>
+
+    <div>
+      <h2>Выберите формат печати:</h2>
+      <p id="printSubtitle" class="subtitle"></p>
+    </div>
+
+    <div id="formatsList" class="formats-list"></div>
+
+    <div id="statusText" class="status">Пока выбран формат: —</div>
+  </section>
+
   <script>
-    const PHRASES = [
+    const HERO_PHRASES = [
       'Куда макет держит путь?',
       'Загадка: есть два… пути подготовки макета',
       'Для чего требуется подготовить макет?',
       'Макет после подготовки отправится…'
     ];
 
-    const STORAGE_KEY = 'last_hero_phrase_index';
-    let prevIndex = -1;
-    try {
-      const saved = Number(localStorage.getItem(STORAGE_KEY));
-      if (!Number.isNaN(saved)) prevIndex = saved;
-    } catch (_) {}
+    const PRINT_PHRASES = [
+      'Здесь размер имеет значение',
+      'А4 — это размер, а G7 — ранил',
+      'Чем больше А, тем... погодите, наоборот: чем меньше цифра, тем больше лист',
+      'Лист сам себя не обрежет, но мы поможем определиться',
+      'Спокойно: за ошибку с форматом двойку не поставим'
+    ];
 
-    const candidates = PHRASES.map((_, i) => i).filter((i) => i !== prevIndex);
-    const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
+    const PRINT_FORMATS = [
+      {
+        id: 'A0',
+        label: 'A0',
+        info: 'A0 — 1189 × 841 мм — гигант размером с ватман (ровно 1 квадратный метр). Для плакатов, чертежей и проектов «чтобы видно с другого конца комнаты».'
+      },
+      {
+        id: 'A1',
+        label: 'A1',
+        info: 'A1 — 841 × 594 мм — вдвое меньше A0. Классика для постеров, афиш и выставочных стендов.'
+      },
+      {
+        id: 'A2',
+        label: 'A2',
+        info: 'A2 — 594 × 420 мм — вдвое меньше A1. Хороший плакатный формат: уже заметный, но ещё не занимает всю стену.'
+      },
+      {
+        id: 'A3',
+        label: 'A3',
+        info: 'A3 — 420 × 297 мм — два сложенных рядом A4. Популярен для мини-постеров, меню, графики и разворотов.'
+      },
+      {
+        id: 'A4',
+        label: 'A4',
+        info: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.'
+      },
+      {
+        id: 'A5',
+        label: 'A5',
+        info: 'A5 — 210 × 148 мм — ровно вдвое меньше A4 <button class="jump-link" type="button" data-jump="A4">→ к A4</button>, не опята, а апятый.'
+      },
+      {
+        id: 'A6',
+        label: 'A6',
+        info: 'A6 — 148 × 105 мм — формат открытки, флаера или небольшого блокнота (вдвое меньше A5).'
+      },
+      {
+        id: 'custom',
+        label: 'Свой вариант',
+        info: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.'
+      }
+    ];
 
-    document.getElementById('headline').textContent = PHRASES[nextIndex];
-    try {
-      localStorage.setItem(STORAGE_KEY, String(nextIndex));
-    } catch (_) {}
+    function pickNonRepeatingPhrase(list, storageKey) {
+      let prevIndex = -1;
+      try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (!Number.isNaN(saved)) prevIndex = saved;
+      } catch (_) {}
+      const candidates = list.map((_, i) => i).filter((i) => i !== prevIndex);
+      const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
+      try {
+        localStorage.setItem(storageKey, String(nextIndex));
+      } catch (_) {}
+      return list[nextIndex];
+    }
+
+    const screenHome = document.getElementById('screenHome');
+    const screenPrint = document.getElementById('screenPrint');
+    const printSubtitle = document.getElementById('printSubtitle');
+    const formatsList = document.getElementById('formatsList');
+    const statusText = document.getElementById('statusText');
+
+    document.getElementById('headline').textContent = pickNonRepeatingPhrase(
+      HERO_PHRASES,
+      'last_hero_phrase_index'
+    );
+
+    function renderFormats() {
+      formatsList.innerHTML = '';
+      PRINT_FORMATS.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'format-row';
+        row.dataset.id = item.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'format-btn';
+        btn.innerHTML = `<span>${item.label}</span><span aria-hidden="true">→</span>`;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.format-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          statusText.textContent = `Пока выбран формат: ${item.label}`;
+        });
+
+        const infoBtn = document.createElement('button');
+        infoBtn.type = 'button';
+        infoBtn.className = 'info-btn';
+        infoBtn.textContent = 'i';
+        infoBtn.setAttribute('aria-label', `Информация о формате ${item.label}`);
+        infoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = row.classList.contains('show-info');
+          document.querySelectorAll('.format-row').forEach((r) => r.classList.remove('show-info'));
+          if (!isOpen) row.classList.add('show-info');
+        });
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'tooltip';
+        tooltip.innerHTML = item.info;
+
+        tooltip.querySelectorAll('.jump-link').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetId = link.dataset.jump;
+            const targetRow = formatsList.querySelector(`.format-row[data-id="${targetId}"]`);
+            if (!targetRow) return;
+            document.querySelectorAll('.format-row').forEach((r) => r.classList.remove('show-info'));
+            targetRow.classList.add('show-info');
+            const targetBtn = targetRow.querySelector('.format-btn');
+            targetBtn.classList.add('highlight');
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => targetBtn.classList.remove('highlight'), 1200);
+          });
+        });
+
+        row.appendChild(btn);
+        row.appendChild(infoBtn);
+        row.appendChild(tooltip);
+        formatsList.appendChild(row);
+      });
+    }
 
     document.querySelectorAll('.path-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        console.log('route:', btn.dataset.route);
+        if (btn.dataset.route === 'print') {
+          printSubtitle.textContent = pickNonRepeatingPhrase(
+            PRINT_PHRASES,
+            'last_print_phrase_index'
+          );
+          renderFormats();
+          screenHome.classList.add('hidden');
+          screenPrint.classList.remove('hidden');
+        } else {
+          console.log('route:', btn.dataset.route);
+        }
       });
+    });
+
+    document.getElementById('backToHome').addEventListener('click', () => {
+      screenPrint.classList.add('hidden');
+      screenHome.classList.remove('hidden');
     });
   </script>
 </body>
