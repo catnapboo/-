@@ -18,9 +18,9 @@
     }
     .screen {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       display: grid;
-      gap: 28px;
+      gap: 22px;
       text-align: center;
     }
     .hidden { display: none; }
@@ -36,15 +36,18 @@
       font-size: 16px;
       line-height: 1.4;
     }
-    .paths {
+    .paths, .groups-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
+    }
+    .groups-grid .group-btn:first-child {
+      grid-column: 1 / -1;
     }
     @media (max-width: 520px) {
-      .paths { grid-template-columns: 1fr; }
+      .paths, .groups-grid { grid-template-columns: 1fr; }
     }
-    .path-btn {
+    .path-btn, .group-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -57,11 +60,15 @@
       font-size: 18px;
       cursor: pointer;
     }
-    .path-btn:hover { border-color: #6b6b78; }
-    .arrow { font-size: 20px; }
+    .path-btn:hover, .group-btn:hover { border-color: #6b6b78; }
 
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-start;
+    }
     .back-btn {
-      justify-self: start;
       padding: 8px 14px;
       border: 1px solid #32323a;
       border-radius: 10px;
@@ -72,74 +79,66 @@
     }
     .back-btn:hover { border-color: #6b6b78; }
 
-    .formats-list {
+    .formats-grid {
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       text-align: left;
     }
-    .format-row {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
+    @media (max-width: 560px) {
+      .formats-grid { grid-template-columns: 1fr; }
     }
-    .format-btn {
-      width: 100%;
-      padding: 15px 18px;
+    .format-card {
+      position: relative;
       border: 1px solid #32323a;
       border-radius: 12px;
       background: #1e1e24;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .format-card.highlight { border-color: #f4f4f6; }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .format-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 0;
       color: inherit;
       font-size: 17px;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    .format-btn:hover,
-    .format-btn.highlight {
-      border-color: #9e9eb2;
-    }
-    .format-btn.selected {
-      border-color: #f4f4f6;
-      background: #2a2a33;
-    }
+    .format-btn.selected { text-decoration: underline; }
     .info-btn {
-      width: 38px;
-      height: 38px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid #3e3e48;
-      background: #1e1e24;
+      background: #141416;
       color: #d4d4dc;
-      font-weight: 700;
       font-style: italic;
-      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      display: grid;
-      place-items: center;
+      flex-shrink: 0;
     }
-    .info-btn:hover { border-color: #8f8fa3; }
-
     .tooltip {
-      grid-column: 1 / -1;
       display: none;
-      padding: 12px 14px;
-      border: 1px solid #3e3e48;
-      border-radius: 10px;
-      background: #1a1a20;
-      color: #d8d8e2;
-      font-size: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #2d2d36;
+      color: #d0d0dc;
+      font-size: 13px;
       line-height: 1.45;
     }
-    .format-row.show-info .tooltip {
-      display: block;
-    }
+    .format-card.show-info .tooltip { display: block; }
     @media (hover: hover) {
-      .format-row:hover .tooltip {
-        display: block;
-      }
+      .format-card:hover .tooltip { display: block; }
     }
     .jump-link {
       background: none;
@@ -150,42 +149,89 @@
       font: inherit;
       cursor: pointer;
     }
+
     .status {
       font-size: 13px;
       color: #8e8ea0;
       text-align: left;
     }
+    details.search-fallback {
+      text-align: left;
+      color: #9e9eb0;
+      font-size: 14px;
+    }
+    details.search-fallback summary {
+      cursor: pointer;
+      list-style: none;
+      color: #9e9eb0;
+      padding: 4px 0;
+    }
+    details.search-fallback summary:hover {
+      color: #f4f4f6;
+    }
+    .filter-input {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #32323a;
+      border-radius: 10px;
+      background: #19191e;
+      color: #f4f4f6;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
     <h1 id="headline"></h1>
-
     <nav class="paths" aria-label="Выбор пути макета">
       <button class="path-btn" type="button" data-route="print">
-        <span>Напечатать</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span>Напечатать</span><span aria-hidden="true">→</span>
       </button>
       <button class="path-btn" type="button" data-route="publish">
-        <span>Выложить</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span>Выложить</span><span aria-hidden="true">→</span>
       </button>
     </nav>
   </main>
 
-  <!-- Экран 2: Выбор формата печати -->
   <section id="screenPrint" class="screen hidden" aria-label="Выбор формата печати">
-    <button id="backToHome" class="back-btn" type="button">← Назад</button>
+    <div class="toolbar">
+      <button id="backToHome" class="back-btn" type="button">← Назад</button>
+      <button id="backToGroups" class="back-btn hidden" type="button">← К разделам</button>
+    </div>
 
     <div>
       <h2>Выберите формат печати:</h2>
       <p id="printSubtitle" class="subtitle"></p>
     </div>
 
-    <div id="formatsList" class="formats-list"></div>
+    <!-- Шаг 2а: выбор раздела -->
+    <div id="groupsGrid" class="groups-grid">
+      <button class="group-btn" type="button" data-group="popular">
+        <span>Популярное</span><span aria-hidden="true">→</span>
+      </button>
+      <button class="group-btn" type="button" data-group="A">
+        <span>Форматы А</span><span aria-hidden="true">→</span>
+      </button>
+      <button class="group-btn" type="button" data-group="B">
+        <span>Форматы В</span><span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <!-- Шаг 2б: форматы выбранного раздела (или результаты поиска) -->
+    <div id="formatsGrid" class="formats-grid hidden"></div>
 
     <div id="statusText" class="status">Пока выбран формат: —</div>
+
+    <details id="searchFallback" class="search-fallback">
+      <summary>Не нашёл нужный формат? Найти по названию</summary>
+      <input
+        id="filterInput"
+        class="filter-input"
+        type="search"
+        placeholder="Например: A4, B5, A0..."
+      />
+    </details>
   </section>
 
   <script>
@@ -195,158 +241,24 @@
       'Для чего требуется подготовить макет?',
       'Макет после подготовки отправится…'
     ];
-
     const PRINT_PHRASES = [
       'Здесь размер имеет значение',
       'А4 — это размер, а G7 — ранил',
-      'Чем больше А, тем... погодите, наоборот: чем меньше цифра, тем больше лист',
-      'Лист сам себя не обрежет, но мы поможем определиться',
-      'Спокойно: за ошибку с форматом двойку не поставим'
+      'Чем меньше цифра после буквы, тем эпичнее лист',
+      'Меньше лишних кликов — быстрее до файла'
     ];
 
-    const PRINT_FORMATS = [
-      {
-        id: 'A0',
-        label: 'A0',
-        info: 'A0 — 1189 × 841 мм — гигант размером с ватман (ровно 1 квадратный метр). Для плакатов, чертежей и проектов «чтобы видно с другого конца комнаты».'
-      },
-      {
-        id: 'A1',
-        label: 'A1',
-        info: 'A1 — 841 × 594 мм — вдвое меньше A0. Классика для постеров, афиш и выставочных стендов.'
-      },
-      {
-        id: 'A2',
-        label: 'A2',
-        info: 'A2 — 594 × 420 мм — вдвое меньше A1. Хороший плакатный формат: уже заметный, но ещё не занимает всю стену.'
-      },
-      {
-        id: 'A3',
-        label: 'A3',
-        info: 'A3 — 420 × 297 мм — два сложенных рядом A4. Популярен для мини-постеров, меню, графики и разворотов.'
-      },
-      {
-        id: 'A4',
-        label: 'A4',
-        info: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.'
-      },
-      {
-        id: 'A5',
-        label: 'A5',
-        info: 'A5 — 210 × 148 мм — ровно вдвое меньше A4 <button class="jump-link" type="button" data-jump="A4">→ к A4</button>, не опята, а апятый.'
-      },
-      {
-        id: 'A6',
-        label: 'A6',
-        info: 'A6 — 148 × 105 мм — формат открытки, флаера или небольшого блокнота (вдвое меньше A5).'
-      },
-      {
-        id: 'custom',
-        label: 'Свой вариант',
-        info: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.'
-      }
-    ];
+    const FORMATS = [
+      { id: 'A0', label: 'A0', size: '1189 × 841 мм', groups: ['A'], info: 'знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
+      { id: 'A1', label: 'A1', size: '841 × 594 мм', groups: ['A'], info: 'половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
+      { id: 'A2', label: 'A2', size: '594 × 420 мм', groups: ['A'], info: 'уже не лист в папке, но ещё не обои.' },
+      { id: 'A3', label: 'A3', size: '420 × 297 мм', groups: ['A', 'popular'], info: 'два A4, которые решили держаться вместе.' },
+      { id: 'A4', label: 'A4', size: '297 × 210 мм', groups: ['A', 'popular'], info: 'стандартный размер офисной бумаги, всё как все привыкли.' },
+      { id: 'A5', label: 'A5', size: '210 × 148 мм', groups: ['A', 'popular'], info: 'ровно вдвое меньше A4 <button class="jump-link" type="button" data-jump="A4">→ к A4</button>, не опята, а апятый.' },
+      { id: 'A6', label: 'A6', size: '148 × 105 мм', groups: ['A'], info: 'карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
 
-    function pickNonRepeatingPhrase(list, storageKey) {
-      let prevIndex = -1;
-      try {
-        const saved = Number(localStorage.getItem(storageKey));
-        if (!Number.isNaN(saved)) prevIndex = saved;
-      } catch (_) {}
-      const candidates = list.map((_, i) => i).filter((i) => i !== prevIndex);
-      const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
-      try {
-        localStorage.setItem(storageKey, String(nextIndex));
-      } catch (_) {}
-      return list[nextIndex];
-    }
-
-    const screenHome = document.getElementById('screenHome');
-    const screenPrint = document.getElementById('screenPrint');
-    const printSubtitle = document.getElementById('printSubtitle');
-    const formatsList = document.getElementById('formatsList');
-    const statusText = document.getElementById('statusText');
-
-    document.getElementById('headline').textContent = pickNonRepeatingPhrase(
-      HERO_PHRASES,
-      'last_hero_phrase_index'
-    );
-
-    function renderFormats() {
-      formatsList.innerHTML = '';
-      PRINT_FORMATS.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'format-row';
-        row.dataset.id = item.id;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'format-btn';
-        btn.innerHTML = `<span>${item.label}</span><span aria-hidden="true">→</span>`;
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.format-btn').forEach((b) => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          statusText.textContent = `Пока выбран формат: ${item.label}`;
-        });
-
-        const infoBtn = document.createElement('button');
-        infoBtn.type = 'button';
-        infoBtn.className = 'info-btn';
-        infoBtn.textContent = 'i';
-        infoBtn.setAttribute('aria-label', `Информация о формате ${item.label}`);
-        infoBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isOpen = row.classList.contains('show-info');
-          document.querySelectorAll('.format-row').forEach((r) => r.classList.remove('show-info'));
-          if (!isOpen) row.classList.add('show-info');
-        });
-
-        const tooltip = document.createElement('div');
-        tooltip.className = 'tooltip';
-        tooltip.innerHTML = item.info;
-
-        tooltip.querySelectorAll('.jump-link').forEach((link) => {
-          link.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const targetId = link.dataset.jump;
-            const targetRow = formatsList.querySelector(`.format-row[data-id="${targetId}"]`);
-            if (!targetRow) return;
-            document.querySelectorAll('.format-row').forEach((r) => r.classList.remove('show-info'));
-            targetRow.classList.add('show-info');
-            const targetBtn = targetRow.querySelector('.format-btn');
-            targetBtn.classList.add('highlight');
-            targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => targetBtn.classList.remove('highlight'), 1200);
-          });
-        });
-
-        row.appendChild(btn);
-        row.appendChild(infoBtn);
-        row.appendChild(tooltip);
-        formatsList.appendChild(row);
-      });
-    }
-
-    document.querySelectorAll('.path-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.route === 'print') {
-          printSubtitle.textContent = pickNonRepeatingPhrase(
-            PRINT_PHRASES,
-            'last_print_phrase_index'
-          );
-          renderFormats();
-          screenHome.classList.add('hidden');
-          screenPrint.classList.remove('hidden');
-        } else {
-          console.log('route:', btn.dataset.route);
-        }
-      });
-    });
-
-    document.getElementById('backToHome').addEventListener('click', () => {
-      screenPrint.classList.add('hidden');
-      screenHome.classList.remove('hidden');
-    });
-  </script>
-</body>
-</html>
+      { id: 'B0', label: 'B0', size: '1414 × 1000 мм', groups: ['B'], info: 'ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
+      { id: 'B1', label: 'B1', size: '1000 × 707 мм', groups: ['B'], info: 'половина B0, всё ещё для тех, кто не любит мелочиться.' },
+      { id: 'B2', label: 'B2', size: '707 × 500 мм', groups: ['B'], info: 'средний крупняк между плакатом и стеной.' },
+      { id: 'B3', label: 'B3', size: '500 × 353 мм', groups: ['B'], info: 'чуть просторнее A3, без драмы.' },
+      { id: 'B4', label: 'B
