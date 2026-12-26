@@ -18,18 +18,19 @@
     }
     .screen {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       display: grid;
       gap: 20px;
       text-align: center;
     }
     .hidden { display: none; }
-    h1, h2 {
+    h1, h2, h3 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 36px);
       font-weight: 600;
       line-height: 1.25;
     }
+    h1, h2 { font-size: clamp(24px, 4vw, 36px); }
+    h3 { font-size: 18px; text-align: left; }
     .subtitle {
       margin: 8px 0 0;
       color: #a6a6b3;
@@ -62,6 +63,7 @@
     .toolbar {
       display: flex;
       justify-content: flex-start;
+      gap: 8px;
     }
     .back-btn {
       padding: 8px 14px;
@@ -105,9 +107,7 @@
       gap: 10px;
       padding: 0 14px 14px;
     }
-    .block.open .block-body {
-      display: grid;
-    }
+    .block.open .block-body { display: grid; }
     @media (max-width: 560px) {
       .block.open .block-body { grid-template-columns: 1fr; }
     }
@@ -132,7 +132,7 @@
       background: none;
       padding: 0;
       color: inherit;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -161,13 +161,105 @@
       font-size: 13px;
       line-height: 1.45;
     }
-    .card.open .tip {
-      display: block;
-    }
+    .card.open .tip { display: block; }
     @media (hover: hover) {
-      .card:hover .tip {
-        display: block;
-      }
+      .card:hover .tip { display: block; }
+    }
+
+    .panel {
+      border: 1px solid #32323a;
+      border-radius: 14px;
+      background: #1a1a20;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      text-align: left;
+    }
+    .notice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #443b2a;
+      background: #231f17;
+      color: #efe2c6;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .swatch-demo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 92px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1px solid #4b4b58;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+    }
+    .swatch-rgb { background: rgb(255, 0, 0); }
+    .swatch-cmyk { background: rgb(201, 24, 34); } /* примерная имитация Coated FOGRA39 */
+    .swatch-arrow { font-size: 22px; color: #b8b8c8; }
+    .swatch-note { font-size: 13px; color: #a6a6b3; line-height: 1.4; max-width: 340px; }
+
+    .upload-box {
+      border: 1px dashed #4a4a58;
+      border-radius: 12px;
+      padding: 16px;
+      background: #15151a;
+      display: grid;
+      gap: 8px;
+    }
+    .crop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 620px) {
+      .crop-grid { grid-template-columns: 1fr; }
+    }
+    .crop-btn {
+      padding: 12px;
+      border: 1px solid #32323a;
+      border-radius: 10px;
+      background: #1e1e24;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+    }
+    .crop-btn.active {
+      border-color: #ff9a76;
+      background: #282324;
+    }
+    .crop-btn small { color: #a6a6b3; font-size: 12px; }
+
+    .preview-wrap {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: #121216;
+      border: 1px solid #2a2a33;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #444452;
+      background: #fff;
+    }
+    .meta {
+      font-size: 13px;
+      color: #a6a6b3;
+      line-height: 1.45;
+      width: 100%;
     }
     .status {
       font-size: 13px;
@@ -177,6 +269,7 @@
   </style>
 </head>
 <body>
+  <!-- Экран 1: Заглавный -->
   <main id="screenHome" class="screen">
     <h1 id="headline">Куда макет держит путь?</h1>
     <nav class="paths" aria-label="Выбор пути макета">
@@ -189,9 +282,10 @@
     </nav>
   </main>
 
+  <!-- Экран 2: Выбор формата печати -->
   <section id="screenPrint" class="screen hidden" aria-label="Выбор формата печати">
     <div class="toolbar">
-      <button id="btnBack" class="back-btn" type="button">← Назад</button>
+      <button id="btnBackHome" class="back-btn" type="button">← Назад</button>
     </div>
 
     <div>
@@ -201,6 +295,64 @@
 
     <div id="sections" class="sections"></div>
     <div id="status" class="status">Пока выбран формат: —</div>
+  </section>
+
+  <!-- Экран 3: Путь A4 (CMYK / FOGRA39 + загрузка + Pages Size) -->
+  <section id="screenA4" class="screen hidden" aria-label="Подготовка макета A4">
+    <div class="toolbar">
+      <button id="btnBackPrint" class="back-btn" type="button">← К форматам</button>
+    </div>
+
+    <div>
+      <h2>A4 — подготовка к печати</h2>
+      <p class="subtitle">210 × 297 мм · базовый допечатный маршрут</p>
+    </div>
+
+    <div class="panel">
+      <div class="notice">
+        При печати цвета могут себя повести не предсказуемо… но не в нашем случае, встраиваем все нужные до печатные настройки сразу здесь, чтобы цвета вели себя хорошо.
+      </div>
+
+      <div class="swatch-demo" aria-label="Пример перевода красного цвета из RGB в CMYK">
+        <div class="swatch swatch-rgb">RGB</div>
+        <div class="swatch-arrow" aria-hidden="true">→</div>
+        <div class="swatch swatch-cmyk">CMYK</div>
+        <div class="swatch-note">
+          Пример на красном (позже заменим на логотип сайта). На экране это лишь примерное приближение — итоговый оттенок зависит от бумаги и профиля <strong>ISO Coated v2 (FOGRA39)</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>1. Загрузите фото или макет</h3>
+      <div class="upload-box">
+        <input id="photoInput" type="file" accept="image/*" />
+        <div id="fileMeta" class="meta">Файл не выбран — на холсте показан контрольный лист A4.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>2. Размещение страницы (Pages Size / Quite Imposing Plus 5)</h3>
+      <div class="crop-grid" role="group" aria-label="Варианты размещения A4">
+        <button class="crop-btn active" type="button" data-crop="fit">
+          <strong>С полями (вписать)</strong>
+          <small>Весь кадр внутри A4 без обрезки</small>
+        </button>
+        <button class="crop-btn" type="button" data-crop="stretch">
+          <strong>Растянуть по масштабу</strong>
+          <small>Ровно под 210 × 297 мм</small>
+        </button>
+        <button class="crop-btn" type="button" data-crop="crop">
+          <strong>Вырезать ровный A4</strong>
+          <small>Кадр по пропорциям A4 без полей</small>
+        </button>
+      </div>
+
+      <div class="preview-wrap">
+        <canvas id="a4Canvas" width="420" height="594"></canvas>
+        <div id="prepSummary" class="meta"></div>
+      </div>
+    </div>
   </section>
 
   <script>
@@ -221,30 +373,30 @@
 
       const FORMATS = {
         popular: [
-          { id: 'A3', title: 'A3 · 420 × 297 мм', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-          { id: 'A4', title: 'A4 · 297 × 210 мм', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-          { id: 'A5', title: 'A5 · 210 × 148 мм', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+          { id: 'A3', title: 'A3', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+          { id: 'A4', title: 'A4', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+          { id: 'A5', title: 'A5', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
         ],
         A: [
-          { id: 'A0', title: 'A0 · 1189 × 841 мм', tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
-          { id: 'A1', title: 'A1 · 841 × 594 мм', tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
-          { id: 'A2', title: 'A2 · 594 × 420 мм', tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
-          { id: 'A3', title: 'A3 · 420 × 297 мм', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
-          { id: 'A4', title: 'A4 · 297 × 210 мм', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
-          { id: 'A5', title: 'A5 · 210 × 148 мм', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
-          { id: 'A6', title: 'A6 · 148 × 105 мм', tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
-          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+          { id: 'A0', title: 'A0', tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
+          { id: 'A1', title: 'A1', tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
+          { id: 'A2', title: 'A2', tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
+          { id: 'A3', title: 'A3', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+          { id: 'A4', title: 'A4', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+          { id: 'A5', title: 'A5', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+          { id: 'A6', title: 'A6', tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
+          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
         ],
         B: [
-          { id: 'B0', title: 'B0 · 1414 × 1000 мм', tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
-          { id: 'B1', title: 'B1 · 1000 × 707 мм', tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
-          { id: 'B2', title: 'B2 · 707 × 500 мм', tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
-          { id: 'B3', title: 'B3 · 500 × 353 мм', tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
-          { id: 'B4', title: 'B4 · 353 × 250 мм', tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
-          { id: 'B5', title: 'B5 · 250 × 176 мм', tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
-          { id: 'B6', title: 'B6 · 176 × 125 мм', tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
-          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+          { id: 'B0', title: 'B0', tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
+          { id: 'B1', title: 'B1', tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
+          { id: 'B2', title: 'B2', tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
+          { id: 'B3', title: 'B3', tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
+          { id: 'B4', title: 'B4', tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
+          { id: 'B5', title: 'B5', tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
+          { id: 'B6', title: 'B6', tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
+          { id: 'custom', title: 'Свой вариант', tip: 'Свой вариант — мм / см / px — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
         ]
       };
 
@@ -253,6 +405,35 @@
         { key: 'A', label: 'Форматы А', defaultOpen: false },
         { key: 'B', label: 'Форматы В', defaultOpen: false }
       ];
+
+      // Логика допечатных параметров для A4 (задел под экспорт с ICC/FOGRA39)
+      const prepConfig = {
+        format: 'A4',
+        widthMm: 210,
+        heightMm: 297,
+        dpi: 300,
+        colorSpace: 'CMYK',
+        iccProfile: 'FOGRA39',
+        embedProfile: true,
+        cropMode: 'fit', // 'fit' | 'stretch' | 'crop'
+        image: null
+      };
+
+      function buildPrepressSpec(cfg) {
+        return {
+          targetFormat: cfg.format,
+          dimensionsMm: [cfg.widthMm, cfg.heightMm],
+          resolutionDpi: cfg.dpi,
+          colorManagement: {
+            mode: cfg.colorSpace,
+            profile: cfg.iccProfile,
+            embedIcc: cfg.embedProfile,
+            // При подключении бэкенда/PDF-сборщика этот объект задаёт целевой OutputIntent
+            outputIntent: 'ISO Coated v2 (ECI) / FOGRA39'
+          },
+          pageSizeStrategy: cfg.cropMode
+        };
+      }
 
       let selectedId = null;
 
@@ -265,25 +446,78 @@
         const indices = list.map((_, i) => i).filter((i) => i !== prev);
         const pool = indices.length ? indices : list.map((_, i) => i);
         const next = pool[Math.floor(Math.random() * pool.length)];
-        try {
-          localStorage.setItem(storageKey, String(next));
-        } catch (_) {}
+        try { localStorage.setItem(storageKey, String(next)); } catch (_) {}
         return list[next];
       }
 
       const screenHome = document.getElementById('screenHome');
       const screenPrint = document.getElementById('screenPrint');
-      const headline = document.getElementById('headline');
-      const printSubtitle = document.getElementById('printSubtitle');
+      const screenA4 = document.getElementById('screenA4');
       const sectionsEl = document.getElementById('sections');
       const statusEl = document.getElementById('status');
+      const canvas = document.getElementById('a4Canvas');
+      const ctx = canvas.getContext('2d');
+      const prepSummary = document.getElementById('prepSummary');
 
-      headline.textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
+      document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
+
+      function showScreen(target) {
+        [screenHome, screenPrint, screenA4].forEach((s) => s.classList.add('hidden'));
+        target.classList.remove('hidden');
+      }
 
       function syncSelection() {
         document.querySelectorAll('.fmt-btn').forEach((el) => {
           el.classList.toggle('selected', el.dataset.id === selectedId);
         });
+      }
+
+      function renderA4Preview() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const img = prepConfig.image;
+        if (img) {
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+
+          if (prepConfig.cropMode === 'fit') {
+            const pad = 20;
+            const scale = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          } else if (prepConfig.cropMode === 'stretch') {
+            ctx.drawImage(img, 0, 0, w, h);
+          } else if (prepConfig.cropMode === 'crop') {
+            const scale = Math.max(w / iw, h / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          }
+        } else {
+          ctx.fillStyle = '#24242d';
+          ctx.font = '600 18px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('A4 · 210 × 297 мм', w / 2, h / 2 - 10);
+          ctx.fillStyle = '#6d6d7c';
+          ctx.font = '14px system-ui, sans-serif';
+          ctx.fillText('Загрузите фото для предпросмотра', w / 2, h / 2 + 18);
+        }
+
+        const spec = buildPrepressSpec(prepConfig);
+        const modeNames = {
+          fit: 'С полями (вписать)',
+          stretch: 'Растянуть по масштабу',
+          crop: 'Вырезать ровный A4'
+        };
+        prepSummary.textContent =
+          `Режим: ${modeNames[prepConfig.cropMode]} · ` +
+          `Профиль: ${spec.colorManagement.mode} + ${spec.colorManagement.profile} ` +
+          `(встраивание: ${spec.colorManagement.embedIcc ? 'вкл' : 'выкл'})`;
       }
 
       function buildSections() {
@@ -319,8 +553,13 @@
             fmtBtn.textContent = item.title;
             fmtBtn.addEventListener('click', () => {
               selectedId = item.id;
-              statusEl.textContent = `Выбран формат: ${item.title}`;
               syncSelection();
+              if (item.id === 'A4') {
+                renderA4Preview();
+                showScreen(screenA4);
+              } else {
+                statusEl.textContent = `Выбран формат: ${item.title} (дальнейший путь пока в сборке для A4).`;
+              }
             });
 
             const infoBtn = document.createElement('button');
@@ -355,20 +594,45 @@
       }
 
       document.getElementById('btnPrint').addEventListener('click', () => {
-        printSubtitle.textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
+        document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
         buildSections();
-        screenHome.classList.add('hidden');
-        screenPrint.classList.remove('hidden');
+        showScreen(screenPrint);
       });
 
       document.getElementById('btnPublish').addEventListener('click', () => {
         statusEl.textContent = 'Ветка «Выложить» пока в планах.';
       });
 
-      document.getElementById('btnBack').addEventListener('click', () => {
-        screenPrint.classList.add('hidden');
-        screenHome.classList.remove('hidden');
+      document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screenHome));
+      document.getElementById('btnBackPrint').addEventListener('click', () => showScreen(screenPrint));
+
+      document.getElementById('photoInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            prepConfig.image = img;
+            document.getElementById('fileMeta').textContent =
+              `Файл: ${file.name} (${img.naturalWidth} × ${img.naturalHeight} px)`;
+            renderA4Preview();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
       });
+
+      document.querySelectorAll('.crop-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.crop-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          prepConfig.cropMode = btn.dataset.crop;
+          renderA4Preview();
+        });
+      });
+
+      renderA4Preview();
     })();
   </script>
 </body>
