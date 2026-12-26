@@ -18,19 +18,18 @@
     }
     .screen {
       width: 100%;
-      max-width: 740px;
+      max-width: 720px;
       display: grid;
       gap: 20px;
       text-align: center;
     }
-    .hidden { display: none; }
-    h1, h2, h3 {
+    .hidden { display: none !important; }
+    h1, h2 {
       margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
       font-weight: 600;
       line-height: 1.25;
     }
-    h1, h2 { font-size: clamp(24px, 4vw, 36px); }
-    h3 { font-size: 18px; text-align: left; }
     .subtitle {
       margin: 8px 0 0;
       color: #a6a6b3;
@@ -45,25 +44,32 @@
     @media (max-width: 520px) {
       .paths { grid-template-columns: 1fr; }
     }
-    .path-btn {
+    .path-btn, .action-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 20px 22px;
+      padding: 18px 22px;
       border: 1px solid #32323a;
       border-radius: 14px;
       background: #1e1e24;
       color: inherit;
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
     }
-    .path-btn:hover { border-color: #6b6b78; }
+    .path-btn:hover, .action-btn:hover { border-color: #6b6b78; }
+    .action-btn.primary {
+      justify-content: center;
+      background: #f4f4f6;
+      color: #141416;
+      border-color: #f4f4f6;
+      font-weight: 600;
+    }
+    .action-btn.primary:hover { background: #e2e2e8; }
 
     .toolbar {
       display: flex;
       justify-content: flex-start;
-      gap: 8px;
     }
     .back-btn {
       padding: 8px 14px;
@@ -170,29 +176,26 @@
       border: 1px solid #32323a;
       border-radius: 14px;
       background: #1a1a20;
-      padding: 18px;
+      padding: 20px;
       display: grid;
-      gap: 14px;
-      text-align: left;
+      gap: 16px;
+      justify-items: center;
     }
-    .notice {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid #443b2a;
-      background: #231f17;
-      color: #efe2c6;
-      font-size: 14px;
-      line-height: 1.5;
+    .color-note {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      max-width: 480px;
     }
     .swatch-demo {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 14px;
-      flex-wrap: wrap;
     }
     .swatch {
-      width: 92px;
-      height: 64px;
+      width: 88px;
+      height: 58px;
       border-radius: 10px;
       border: 1px solid #4b4b58;
       display: grid;
@@ -203,69 +206,116 @@
       text-shadow: 0 1px 2px rgba(0,0,0,0.65);
     }
     .swatch-rgb { background: rgb(255, 0, 0); }
-    .swatch-cmyk { background: rgb(201, 24, 34); } /* примерная имитация Coated FOGRA39 */
+    .swatch-cmyk { background: rgb(201, 24, 34); }
     .swatch-arrow { font-size: 22px; color: #b8b8c8; }
-    .swatch-note { font-size: 13px; color: #a6a6b3; line-height: 1.4; max-width: 340px; }
 
-    .upload-box {
-      border: 1px dashed #4a4a58;
-      border-radius: 12px;
-      padding: 16px;
-      background: #15151a;
-      display: grid;
-      gap: 8px;
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      color: #b8b8c8;
+      text-decoration: underline;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
     }
+    .link-btn:hover { color: #f4f4f6; }
+
+    .upload-label {
+      width: 100%;
+      padding: 22px;
+      border: 1px dashed #525262;
+      border-radius: 14px;
+      background: #15151a;
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
+      place-items: center;
+    }
+    .upload-label:hover { border-color: #8c8ca0; }
+    .upload-label strong { font-size: 17px; }
+    .upload-label small { color: #9e9eb0; font-size: 13px; }
+
     .crop-grid {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
-    @media (max-width: 620px) {
+    @media (max-width: 600px) {
       .crop-grid { grid-template-columns: 1fr; }
     }
     .crop-btn {
-      padding: 12px;
+      padding: 14px 12px;
       border: 1px solid #32323a;
-      border-radius: 10px;
+      border-radius: 12px;
       background: #1e1e24;
       color: inherit;
-      text-align: left;
       cursor: pointer;
-      display: grid;
-      gap: 4px;
+      font-size: 15px;
+      font-weight: 600;
     }
     .crop-btn.active {
       border-color: #ff9a76;
       background: #282324;
-    }
-    .crop-btn small { color: #a6a6b3; font-size: 12px; }
-
-    .preview-wrap {
-      display: grid;
-      gap: 10px;
-      justify-items: center;
-      padding: 16px;
-      border-radius: 12px;
-      background: #121216;
-      border: 1px solid #2a2a33;
     }
     canvas {
       max-width: 100%;
       height: auto;
       border: 1px solid #444452;
       background: #fff;
+      border-radius: 4px;
     }
-    .meta {
-      font-size: 13px;
-      color: #a6a6b3;
-      line-height: 1.45;
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #2e2e38;
+      border-top-color: #f4f4f6;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .done-actions {
       width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
+    @media (max-width: 480px) {
+      .done-actions { grid-template-columns: 1fr; }
+    }
+
     .status {
       font-size: 13px;
       color: #9e9eb0;
       text-align: left;
     }
+
+    /* Модальное окно с подробностями о CMYK / FOGRA39 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #1a1a20;
+      border: 1px solid #3c3c48;
+      border-radius: 16px;
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      text-align: left;
+    }
+    .modal h3 { margin: 0; font-size: 19px; }
+    .modal p { margin: 0; font-size: 14px; line-height: 1.5; color: #d0d0dc; }
   </style>
 </head>
 <body>
@@ -297,63 +347,96 @@
     <div id="status" class="status">Пока выбран формат: —</div>
   </section>
 
-  <!-- Экран 3: Путь A4 (CMYK / FOGRA39 + загрузка + Pages Size) -->
-  <section id="screenA4" class="screen hidden" aria-label="Подготовка макета A4">
+  <!-- Экран 3: A4 — короткая пометка о цвете + загрузка -->
+  <section id="screenA4Upload" class="screen hidden" aria-label="Подготовка A4 и загрузка изображения">
     <div class="toolbar">
-      <button id="btnBackPrint" class="back-btn" type="button">← К форматам</button>
+      <button id="btnBackToFormats" class="back-btn" type="button">← К форматам</button>
     </div>
 
-    <div>
-      <h2>A4 — подготовка к печати</h2>
-      <p class="subtitle">210 × 297 мм · базовый допечатный маршрут</p>
-    </div>
+    <h2>A4 — печать</h2>
 
     <div class="panel">
-      <div class="notice">
-        При печати цвета могут себя повести не предсказуемо… но не в нашем случае, встраиваем все нужные до печатные настройки сразу здесь, чтобы цвета вели себя хорошо.
-      </div>
+      <p class="color-note">
+        Печать — не экран телефона! Сразу выполняем допечатную подготовку, но важное упоминание по цвету:
+      </p>
 
-      <div class="swatch-demo" aria-label="Пример перевода красного цвета из RGB в CMYK">
+      <div class="swatch-demo" aria-label="Пример изменения красного цвета из RGB в CMYK">
         <div class="swatch swatch-rgb">RGB</div>
         <div class="swatch-arrow" aria-hidden="true">→</div>
         <div class="swatch swatch-cmyk">CMYK</div>
-        <div class="swatch-note">
-          Пример на красном (позже заменим на логотип сайта). На экране это лишь примерное приближение — итоговый оттенок зависит от бумаги и профиля <strong>ISO Coated v2 (FOGRA39)</strong>.
-        </div>
       </div>
+
+      <button id="btnOpenDetails" class="link-btn" type="button">Подробнее о вносимых изменениях</button>
     </div>
 
-    <div class="panel">
-      <h3>1. Загрузите фото или макет</h3>
-      <div class="upload-box">
-        <input id="photoInput" type="file" accept="image/*" />
-        <div id="fileMeta" class="meta">Файл не выбран — на холсте показан контрольный лист A4.</div>
-      </div>
+    <label class="upload-label" for="photoInput">
+      <strong>+ Добавить изображение</strong>
+      <small>JPG, PNG или WebP</small>
+      <input id="photoInput" type="file" accept="image/*" hidden />
+    </label>
+  </section>
+
+  <!-- Экран 4: A4 — как обрезать / разместить -->
+  <section id="screenA4Crop" class="screen hidden" aria-label="Выбор обрезки A4">
+    <div class="toolbar">
+      <button id="btnBackToUpload" class="back-btn" type="button">← Заменить фото</button>
     </div>
 
+    <h2>Как разместить под A4?</h2>
+
     <div class="panel">
-      <h3>2. Размещение страницы (Pages Size / Quite Imposing Plus 5)</h3>
-      <div class="crop-grid" role="group" aria-label="Варианты размещения A4">
-        <button class="crop-btn active" type="button" data-crop="fit">
-          <strong>С полями (вписать)</strong>
-          <small>Весь кадр внутри A4 без обрезки</small>
-        </button>
-        <button class="crop-btn" type="button" data-crop="stretch">
-          <strong>Растянуть по масштабу</strong>
-          <small>Ровно под 210 × 297 мм</small>
-        </button>
-        <button class="crop-btn" type="button" data-crop="crop">
-          <strong>Вырезать ровный A4</strong>
-          <small>Кадр по пропорциям A4 без полей</small>
-        </button>
+      <div class="crop-grid" role="group" aria-label="Режимы размещения A4">
+        <button class="crop-btn active" type="button" data-crop="stretch">С растяжкой</button>
+        <button class="crop-btn" type="button" data-crop="fit">Оставить белые поля</button>
+        <button class="crop-btn" type="button" data-crop="crop">Вырезать</button>
       </div>
 
-      <div class="preview-wrap">
-        <canvas id="a4Canvas" width="420" height="594"></canvas>
-        <div id="prepSummary" class="meta"></div>
-      </div>
+      <canvas id="a4Canvas" width="360" height="509"></canvas>
+
+      <button id="btnProcess" class="action-btn primary" type="button" style="width: 100%;">
+        Готово, собрать файл →
+      </button>
     </div>
   </section>
+
+  <!-- Экран 5: Загрузка -->
+  <section id="screenLoading" class="screen hidden" aria-label="Идёт подготовка файла">
+    <div class="panel" style="padding: 44px 20px;">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="font-size: 17px; color: #d0d0dc;">Готовим файл A4…</div>
+    </div>
+  </section>
+
+  <!-- Экран 6: Готово! -->
+  <section id="screenDone" class="screen hidden" aria-label="Файл готов">
+    <div class="panel" style="padding: 32px 20px;">
+      <h2>Готово!</h2>
+      <p class="subtitle" style="margin-top: 0;">Скачать файл в:</p>
+
+      <div class="done-actions">
+        <button id="btnDownloadJpg" class="action-btn primary" type="button">JPEG</button>
+        <button id="btnDownloadPdf" class="action-btn primary" type="button">PDF</button>
+      </div>
+
+      <div id="downloadStatus" class="status" style="text-align: center;"></div>
+
+      <button id="btnStartOver" class="link-btn" type="button">Подготовить ещё один</button>
+    </div>
+  </section>
+
+  <!-- Модальное окно с подробностями о допечатной подготовке -->
+  <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Что меняем при подготовке A4</h3>
+      <p>
+        Экраны светятся в <strong>RGB</strong>, а принтер и типография печатают красками в <strong>CMYK</strong>. Из-за этого яркие кислотные и неоновые оттенки (особенно красный) на бумаге выглядят спокойнее.
+      </p>
+      <p>
+        В логике подготовки для A4 мы сразу закладываем перевод в <strong>CMYK</strong> и встраивание профиля <strong>ISO Coated v2 (FOGRA39)</strong>, а также подгон размера страницы точно под <strong>210 × 297 мм</strong>.
+      </p>
+      <button id="btnCloseDetails" class="action-btn primary" type="button">Понятно</button>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -406,7 +489,6 @@
         { key: 'B', label: 'Форматы В', defaultOpen: false }
       ];
 
-      // Логика допечатных параметров для A4 (задел под экспорт с ICC/FOGRA39)
       const prepConfig = {
         format: 'A4',
         widthMm: 210,
@@ -415,27 +497,32 @@
         colorSpace: 'CMYK',
         iccProfile: 'FOGRA39',
         embedProfile: true,
-        cropMode: 'fit', // 'fit' | 'stretch' | 'crop'
+        cropMode: 'stretch', // 'stretch' | 'fit' | 'crop'
         image: null
       };
 
-      function buildPrepressSpec(cfg) {
-        return {
-          targetFormat: cfg.format,
-          dimensionsMm: [cfg.widthMm, cfg.heightMm],
-          resolutionDpi: cfg.dpi,
-          colorManagement: {
-            mode: cfg.colorSpace,
-            profile: cfg.iccProfile,
-            embedIcc: cfg.embedProfile,
-            // При подключении бэкенда/PDF-сборщика этот объект задаёт целевой OutputIntent
-            outputIntent: 'ISO Coated v2 (ECI) / FOGRA39'
-          },
-          pageSizeStrategy: cfg.cropMode
-        };
-      }
+      const screens = {
+        home: document.getElementById('screenHome'),
+        print: document.getElementById('screenPrint'),
+        upload: document.getElementById('screenA4Upload'),
+        crop: document.getElementById('screenA4Crop'),
+        loading: document.getElementById('screenLoading'),
+        done: document.getElementById('screenDone')
+      };
+
+      const sectionsEl = document.getElementById('sections');
+      const statusEl = document.getElementById('status');
+      const canvas = document.getElementById('a4Canvas');
+      const ctx = canvas.getContext('2d');
+      const detailsModal = document.getElementById('detailsModal');
+      const downloadStatus = document.getElementById('downloadStatus');
 
       let selectedId = null;
+
+      function showScreen(target) {
+        Object.values(screens).forEach((s) => s.classList.add('hidden'));
+        target.classList.remove('hidden');
+      }
 
       function pickPhrase(list, storageKey) {
         let prev = -1;
@@ -450,74 +537,39 @@
         return list[next];
       }
 
-      const screenHome = document.getElementById('screenHome');
-      const screenPrint = document.getElementById('screenPrint');
-      const screenA4 = document.getElementById('screenA4');
-      const sectionsEl = document.getElementById('sections');
-      const statusEl = document.getElementById('status');
-      const canvas = document.getElementById('a4Canvas');
-      const ctx = canvas.getContext('2d');
-      const prepSummary = document.getElementById('prepSummary');
-
       document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
 
-      function showScreen(target) {
-        [screenHome, screenPrint, screenA4].forEach((s) => s.classList.add('hidden'));
-        target.classList.remove('hidden');
+      function drawImageOnCanvas(targetCanvas, img, mode) {
+        const c = targetCanvas.getContext('2d');
+        const w = targetCanvas.width;
+        const h = targetCanvas.height;
+        c.clearRect(0, 0, w, h);
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+        if (!img) return;
+
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+
+        if (mode === 'stretch') {
+          c.drawImage(img, 0, 0, w, h);
+        } else if (mode === 'fit') {
+          const scale = Math.min(w / iw, h / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        } else if (mode === 'crop') {
+          const scale = Math.max(w / iw, h / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        }
       }
 
       function syncSelection() {
         document.querySelectorAll('.fmt-btn').forEach((el) => {
           el.classList.toggle('selected', el.dataset.id === selectedId);
         });
-      }
-
-      function renderA4Preview() {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-
-        const img = prepConfig.image;
-        if (img) {
-          const iw = img.naturalWidth || img.width;
-          const ih = img.naturalHeight || img.height;
-
-          if (prepConfig.cropMode === 'fit') {
-            const pad = 20;
-            const scale = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          } else if (prepConfig.cropMode === 'stretch') {
-            ctx.drawImage(img, 0, 0, w, h);
-          } else if (prepConfig.cropMode === 'crop') {
-            const scale = Math.max(w / iw, h / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          }
-        } else {
-          ctx.fillStyle = '#24242d';
-          ctx.font = '600 18px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('A4 · 210 × 297 мм', w / 2, h / 2 - 10);
-          ctx.fillStyle = '#6d6d7c';
-          ctx.font = '14px system-ui, sans-serif';
-          ctx.fillText('Загрузите фото для предпросмотра', w / 2, h / 2 + 18);
-        }
-
-        const spec = buildPrepressSpec(prepConfig);
-        const modeNames = {
-          fit: 'С полями (вписать)',
-          stretch: 'Растянуть по масштабу',
-          crop: 'Вырезать ровный A4'
-        };
-        prepSummary.textContent =
-          `Режим: ${modeNames[prepConfig.cropMode]} · ` +
-          `Профиль: ${spec.colorManagement.mode} + ${spec.colorManagement.profile} ` +
-          `(встраивание: ${spec.colorManagement.embedIcc ? 'вкл' : 'выкл'})`;
       }
 
       function buildSections() {
@@ -555,10 +607,9 @@
               selectedId = item.id;
               syncSelection();
               if (item.id === 'A4') {
-                renderA4Preview();
-                showScreen(screenA4);
+                showScreen(screens.upload);
               } else {
-                statusEl.textContent = `Выбран формат: ${item.title} (дальнейший путь пока в сборке для A4).`;
+                statusEl.textContent = `Выбран формат: ${item.title} (пока настроен только путь для A4).`;
               }
             });
 
@@ -596,15 +647,26 @@
       document.getElementById('btnPrint').addEventListener('click', () => {
         document.getElementById('printSubtitle').textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
         buildSections();
-        showScreen(screenPrint);
+        showScreen(screens.print);
       });
 
       document.getElementById('btnPublish').addEventListener('click', () => {
         statusEl.textContent = 'Ветка «Выложить» пока в планах.';
       });
 
-      document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screenHome));
-      document.getElementById('btnBackPrint').addEventListener('click', () => showScreen(screenPrint));
+      document.getElementById('btnBackHome').addEventListener('click', () => showScreen(screens.home));
+      document.getElementById('btnBackToFormats').addEventListener('click', () => showScreen(screens.print));
+      document.getElementById('btnBackToUpload').addEventListener('click', () => showScreen(screens.upload));
+
+      document.getElementById('btnOpenDetails').addEventListener('click', () => {
+        detailsModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDetails').addEventListener('click', () => {
+        detailsModal.classList.add('hidden');
+      });
+      detailsModal.addEventListener('click', (e) => {
+        if (e.target === detailsModal) detailsModal.classList.add('hidden');
+      });
 
       document.getElementById('photoInput').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
@@ -614,13 +676,13 @@
           const img = new Image();
           img.onload = () => {
             prepConfig.image = img;
-            document.getElementById('fileMeta').textContent =
-              `Файл: ${file.name} (${img.naturalWidth} × ${img.naturalHeight} px)`;
-            renderA4Preview();
+            drawImageOnCanvas(canvas, prepConfig.image, prepConfig.cropMode);
+            showScreen(screens.crop);
           };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
+        e.target.value = '';
       });
 
       document.querySelectorAll('.crop-btn').forEach((btn) => {
@@ -628,11 +690,38 @@
           document.querySelectorAll('.crop-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           prepConfig.cropMode = btn.dataset.crop;
-          renderA4Preview();
+          drawImageOnCanvas(canvas, prepConfig.image, prepConfig.cropMode);
         });
       });
 
-      renderA4Preview();
+      document.getElementById('btnProcess').addEventListener('click', () => {
+        downloadStatus.textContent = '';
+        showScreen(screens.loading);
+        setTimeout(() => {
+          showScreen(screens.done);
+        }, 1400);
+      });
+
+      document.getElementById('btnDownloadJpg').addEventListener('click', () => {
+        const out = document.createElement('canvas');
+        out.width = 2480;
+        out.height = 3508;
+        drawImageOnCanvas(out, prepConfig.image, prepConfig.cropMode);
+        const link = document.createElement('a');
+        link.download = `A4_${prepConfig.cropMode}.jpg`;
+        link.href = out.toDataURL('image/jpeg', 0.92);
+        link.click();
+        downloadStatus.textContent = 'JPEG сохранён (скелет экспорта 2480 × 3508 px).';
+      });
+
+      document.getElementById('btnDownloadPdf').addEventListener('click', () => {
+        downloadStatus.textContent = 'Экспорт в PDF с встраиванием CMYK/FOGRA39 подключим на следующем шаге.';
+      });
+
+      document.getElementById('btnStartOver').addEventListener('click', () => {
+        prepConfig.image = null;
+        showScreen(screens.upload);
+      });
     })();
   </script>
 </body>
