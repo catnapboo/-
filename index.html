@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Заглавный экран — скелет</title>
+  <title>Подготовка макета — скелет</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -20,7 +20,7 @@
       width: 100%;
       max-width: 720px;
       display: grid;
-      gap: 22px;
+      gap: 20px;
       text-align: center;
     }
     .hidden { display: none; }
@@ -61,8 +61,6 @@
 
     .toolbar {
       display: flex;
-      gap: 8px;
-      align-items: center;
       justify-content: flex-start;
     }
     .back-btn {
@@ -81,48 +79,40 @@
       gap: 12px;
       text-align: left;
     }
-    details.section-block {
+    .block {
       border: 1px solid #32323a;
       border-radius: 14px;
       background: #1a1a20;
       overflow: hidden;
     }
-    details.section-block summary {
-      list-style: none;
+    .block-head {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 20px;
+      padding: 16px 20px;
+      border: none;
+      background: transparent;
+      color: inherit;
       font-size: 18px;
       font-weight: 600;
       cursor: pointer;
-      user-select: none;
+      text-align: left;
     }
-    details.section-block summary::-webkit-details-marker { display: none; }
-    details.section-block summary::after {
-      content: '▾';
-      font-size: 16px;
-      color: #9e9eb0;
-      transition: transform 0.15s ease;
-    }
-    details.section-block[open] summary::after {
-      transform: rotate(180deg);
-    }
-    details.section-block[open] summary {
-      border-bottom: 1px solid #2b2b34;
-    }
-
-    .formats-grid {
-      display: grid;
+    .block-body {
+      display: none;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      padding: 14px;
+      padding: 0 14px 14px;
+    }
+    .block.open .block-body {
+      display: grid;
     }
     @media (max-width: 560px) {
-      .formats-grid { grid-template-columns: 1fr; }
+      .block.open .block-body { grid-template-columns: 1fr; }
     }
-    .format-card {
-      position: relative;
+
+    .card {
       border: 1px solid #32323a;
       border-radius: 12px;
       background: #1e1e24;
@@ -136,18 +126,21 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .format-btn {
+    .fmt-btn {
       flex: 1;
-      background: none;
       border: none;
+      background: none;
       padding: 0;
       color: inherit;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
     }
-    .format-btn.selected { text-decoration: underline; }
+    .fmt-btn.selected {
+      color: #ff9a76;
+      text-decoration: underline;
+    }
     .info-btn {
       width: 30px;
       height: 30px;
@@ -160,7 +153,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .tooltip {
+    .tip {
       display: none;
       padding-top: 8px;
       border-top: 1px solid #2d2d36;
@@ -168,26 +161,29 @@
       font-size: 13px;
       line-height: 1.45;
     }
-    .format-card.show-info .tooltip { display: block; }
-    @media (hover: hover) {
-      .format-card:hover .tooltip { display: block; }
+    .card.open .tip {
+      display: block;
     }
-
+    @media (hover: hover) {
+      .card:hover .tip {
+        display: block;
+      }
+    }
     .status {
       font-size: 13px;
-      color: #8e8ea0;
+      color: #9e9eb0;
       text-align: left;
     }
   </style>
 </head>
 <body>
   <main id="screenHome" class="screen">
-    <h1 id="headline"></h1>
+    <h1 id="headline">Куда макет держит путь?</h1>
     <nav class="paths" aria-label="Выбор пути макета">
-      <button class="path-btn" type="button" data-route="print">
+      <button id="btnPrint" class="path-btn" type="button">
         <span>Напечатать</span><span aria-hidden="true">→</span>
       </button>
-      <button class="path-btn" type="button" data-route="publish">
+      <button id="btnPublish" class="path-btn" type="button">
         <span>Выложить</span><span aria-hidden="true">→</span>
       </button>
     </nav>
@@ -195,7 +191,7 @@
 
   <section id="screenPrint" class="screen hidden" aria-label="Выбор формата печати">
     <div class="toolbar">
-      <button id="backToHome" class="back-btn" type="button">← Назад</button>
+      <button id="btnBack" class="back-btn" type="button">← Назад</button>
     </div>
 
     <div>
@@ -203,79 +199,177 @@
       <p id="printSubtitle" class="subtitle"></p>
     </div>
 
-    <div id="sectionsContainer" class="sections"></div>
-
-    <div id="statusText" class="status">Пока выбран формат: —</div>
+    <div id="sections" class="sections"></div>
+    <div id="status" class="status">Пока выбран формат: —</div>
   </section>
 
   <script>
-    const HERO_PHRASES = [
-      'Куда макет держит путь?',
-      'Загадка: есть два… пути подготовки макета',
-      'Для чего требуется подготовить макет?',
-      'Макет после подготовки отправится…'
-    ];
-    const PRINT_PHRASES = [
-      'Здесь размер имеет значение',
-      'А4 — это размер, а G7 — ранил',
-      'Чем меньше цифра после буквы, тем эпичнее лист',
-      'Меньше лишних кликов — быстрее до файла'
-    ];
+    (function () {
+      const HERO_PHRASES = [
+        'Куда макет держит путь?',
+        'Загадка: есть два… пути подготовки макета',
+        'Для чего требуется подготовить макет?',
+        'Макет после подготовки отправится…'
+      ];
 
-    const SECTIONS = [
-      { id: 'popular', title: 'Популярное' },
-      { id: 'A', title: 'Форматы А' },
-      { id: 'B', title: 'Форматы В' }
-    ];
+      const PRINT_PHRASES = [
+        'Здесь размер имеет значение',
+        'А4 — это размер, а G7 — ранил',
+        'Чем меньше цифра после буквы, тем эпичнее лист',
+        'Меньше лишних кликов — быстрее до файла'
+      ];
 
-    const FORMATS = [
-      { id: 'A0', label: 'A0', size: '1189 × 841 мм', groups: ['A'], info: 'знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
-      { id: 'A1', label: 'A1', size: '841 × 594 мм', groups: ['A'], info: 'половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
-      { id: 'A2', label: 'A2', size: '594 × 420 мм', groups: ['A'], info: 'уже не лист в папке, но ещё не обои.' },
-      { id: 'A3', label: 'A3', size: '420 × 297 мм', groups: ['A', 'popular'], info: 'два A4, которые решили держаться вместе.' },
-      { id: 'A4', label: 'A4', size: '297 × 210 мм', groups: ['A', 'popular'], info: 'стандартный размер офисной бумаги, всё как все привыкли.' },
-      { id: 'A5', label: 'A5', size: '210 × 148 мм', groups: ['A', 'popular'], info: 'ровно вдвое меньше A4, не опята, а апятый.' },
-      { id: 'A6', label: 'A6', size: '148 × 105 мм', groups: ['A'], info: 'карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
+      const FORMATS = {
+        popular: [
+          { id: 'A3', title: 'A3 · 420 × 297 мм', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+          { id: 'A4', title: 'A4 · 297 × 210 мм', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+          { id: 'A5', title: 'A5 · 210 × 148 мм', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+        ],
+        A: [
+          { id: 'A0', title: 'A0 · 1189 × 841 мм', tip: 'A0 — 1189 × 841 мм — знакомый под кличкой Ватман. Чтобы разглядеть, даже если −2 на оба глаза.' },
+          { id: 'A1', title: 'A1 · 841 × 594 мм', tip: 'A1 — 841 × 594 мм — половина Ватмана, но всё ещё масштаб для уверенного прищура.' },
+          { id: 'A2', title: 'A2 · 594 × 420 мм', tip: 'A2 — 594 × 420 мм — уже не лист в папке, но ещё не обои.' },
+          { id: 'A3', title: 'A3 · 420 × 297 мм', tip: 'A3 — 420 × 297 мм — два A4, которые решили держаться вместе.' },
+          { id: 'A4', title: 'A4 · 297 × 210 мм', tip: 'A4 — 297 × 210 мм — стандартный размер офисной бумаги, всё как все привыкли.' },
+          { id: 'A5', title: 'A5 · 210 × 148 мм', tip: 'A5 — 210 × 148 мм — ровно вдвое меньше A4, не опята, а апятый.' },
+          { id: 'A6', title: 'A6 · 148 × 105 мм', tip: 'A6 — 148 × 105 мм — карманный формат: влезает почти куда угодно, кроме совсем уж тесных мыслей.' },
+          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+        ],
+        B: [
+          { id: 'B0', title: 'B0 · 1414 × 1000 мм', tip: 'B0 — 1414 × 1000 мм — ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
+          { id: 'B1', title: 'B1 · 1000 × 707 мм', tip: 'B1 — 1000 × 707 мм — половина B0, всё ещё для тех, кто не любит мелочиться.' },
+          { id: 'B2', title: 'B2 · 707 × 500 мм', tip: 'B2 — 707 × 500 мм — средний крупняк между плакатом и стеной.' },
+          { id: 'B3', title: 'B3 · 500 × 353 мм', tip: 'B3 — 500 × 353 мм — чуть просторнее A3, без драмы.' },
+          { id: 'B4', title: 'B4 · 353 × 250 мм', tip: 'B4 — 353 × 250 мм — чуть шире A4, когда хочется «ну капельку посвободнее».' },
+          { id: 'B5', title: 'B5 · 250 × 176 мм', tip: 'B5 — 250 × 176 мм — между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
+          { id: 'B6', title: 'B6 · 176 × 125 мм', tip: 'B6 — 176 × 125 мм — компактный карманный формат с запасом относительно A6.' },
+          { id: 'custom', title: 'Свой вариант · мм / см / px', tip: 'Свой вариант — если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
+        ]
+      };
 
-      { id: 'B0', label: 'B0', size: '1414 × 1000 мм', groups: ['B'], info: 'ещё шире Ватмана — когда хочется заявить о себе на весь квартал.' },
-      { id: 'B1', label: 'B1', size: '1000 × 707 мм', groups: ['B'], info: 'половина B0, всё ещё для тех, кто не любит мелочиться.' },
-      { id: 'B2', label: 'B2', size: '707 × 500 мм', groups: ['B'], info: 'средний крупняк между плакатом и стеной.' },
-      { id: 'B3', label: 'B3', size: '500 × 353 мм', groups: ['B'], info: 'чуть просторнее A3, без драмы.' },
-      { id: 'B4', label: 'B4', size: '353 × 250 мм', groups: ['B'], info: 'чуть шире A4, когда хочется «ну капельку посвободнее».' },
-      { id: 'B5', label: 'B5', size: '250 × 176 мм', groups: ['B'], info: 'между A4 и A5 — компромисс для тех, кому оба кажутся не теми.' },
-      { id: 'B6', label: 'B6', size: '176 × 125 мм', groups: ['B'], info: 'компактный карманный формат с запасом относительно A6.' },
+      const BLOCKS = [
+        { key: 'popular', label: 'Популярное', defaultOpen: true },
+        { key: 'A', label: 'Форматы А', defaultOpen: false },
+        { key: 'B', label: 'Форматы В', defaultOpen: false }
+      ];
 
-      { id: 'custom', label: 'Свой вариант', size: 'мм / см / px', groups: ['popular', 'A', 'B'], info: 'если типография или душа просит нестандартные миллиметры, сантиметры или пиксели.' }
-    ];
+      let selectedId = null;
 
-    let selectedId = null;
+      function pickPhrase(list, storageKey) {
+        let prev = -1;
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (raw !== null) prev = Number(raw);
+        } catch (_) {}
+        const indices = list.map((_, i) => i).filter((i) => i !== prev);
+        const pool = indices.length ? indices : list.map((_, i) => i);
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        try {
+          localStorage.setItem(storageKey, String(next));
+        } catch (_) {}
+        return list[next];
+      }
 
-    function pickPhrase(list, key) {
-      let prev = -1;
-      try { prev = Number(localStorage.getItem(key)); } catch (_) {}
-      const pool = list.map((_, i) => i).filter((i) => i !== prev);
-      const idx = pool[Math.floor(Math.random() * pool.length)];
-      try { localStorage.setItem(key, String(idx)); } catch (_) {}
-      return list[idx];
-    }
+      const screenHome = document.getElementById('screenHome');
+      const screenPrint = document.getElementById('screenPrint');
+      const headline = document.getElementById('headline');
+      const printSubtitle = document.getElementById('printSubtitle');
+      const sectionsEl = document.getElementById('sections');
+      const statusEl = document.getElementById('status');
 
-    const screenHome = document.getElementById('screenHome');
-    const screenPrint = document.getElementById('screenPrint');
-    const sectionsContainer = document.getElementById('sectionsContainer');
-    const statusText = document.getElementById('statusText');
+      headline.textContent = pickPhrase(HERO_PHRASES, 'fm_hero_phrase');
 
-    document.getElementById('headline').textContent = pickPhrase(HERO_PHRASES, 'last_hero_phrase_index');
+      function syncSelection() {
+        document.querySelectorAll('.fmt-btn').forEach((el) => {
+          el.classList.toggle('selected', el.dataset.id === selectedId);
+        });
+      }
 
-    function renderSections() {
-      sectionsContainer.innerHTML = '';
+      function buildSections() {
+        sectionsEl.innerHTML = '';
 
-      SECTIONS.forEach((sec, index) => {
-        const details = document.createElement('details');
-        details.className = 'section-block';
-        if (index === 0) details.open = true; // По умолчанию раскрыт только первый блок «Популярное»
+        BLOCKS.forEach((blockCfg) => {
+          const block = document.createElement('div');
+          block.className = 'block' + (blockCfg.defaultOpen ? ' open' : '');
 
-        const summary = document.createElement('summary');
-        summary.textContent = sec.title;
-        details.appendChild(summary);
+          const head = document.createElement('button');
+          head.type = 'button';
+          head.className = 'block-head';
+          head.innerHTML = `<span>${blockCfg.label}</span><span class="arrow">${blockCfg.defaultOpen ? '▴' : '▾'}</span>`;
+          head.addEventListener('click', () => {
+            const isOpen = block.classList.toggle('open');
+            head.querySelector('.arrow').textContent = isOpen ? '▴' : '▾';
+          });
 
-        const grid = document.createElement('
+          const body = document.createElement('div');
+          body.className = 'block-body';
+
+          (FORMATS[blockCfg.key] || []).forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const top = document.createElement('div');
+            top.className = 'card-top';
+
+            const fmtBtn = document.createElement('button');
+            fmtBtn.type = 'button';
+            fmtBtn.className = 'fmt-btn';
+            fmtBtn.dataset.id = item.id;
+            fmtBtn.textContent = item.title;
+            fmtBtn.addEventListener('click', () => {
+              selectedId = item.id;
+              statusEl.textContent = `Выбран формат: ${item.title}`;
+              syncSelection();
+            });
+
+            const infoBtn = document.createElement('button');
+            infoBtn.type = 'button';
+            infoBtn.className = 'info-btn';
+            infoBtn.textContent = 'i';
+            infoBtn.setAttribute('aria-label', `Информация о ${item.title}`);
+            infoBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const alreadyOpen = card.classList.contains('open');
+              document.querySelectorAll('.card.open').forEach((c) => c.classList.remove('open'));
+              if (!alreadyOpen) card.classList.add('open');
+            });
+
+            const tip = document.createElement('div');
+            tip.className = 'tip';
+            tip.textContent = item.tip;
+
+            top.appendChild(fmtBtn);
+            top.appendChild(infoBtn);
+            card.appendChild(top);
+            card.appendChild(tip);
+            body.appendChild(card);
+          });
+
+          block.appendChild(head);
+          block.appendChild(body);
+          sectionsEl.appendChild(block);
+        });
+
+        syncSelection();
+      }
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        printSubtitle.textContent = pickPhrase(PRINT_PHRASES, 'fm_print_phrase');
+        buildSections();
+        screenHome.classList.add('hidden');
+        screenPrint.classList.remove('hidden');
+      });
+
+      document.getElementById('btnPublish').addEventListener('click', () => {
+        statusEl.textContent = 'Ветка «Выложить» пока в планах.';
+      });
+
+      document.getElementById('btnBack').addEventListener('click', () => {
+        screenPrint.classList.add('hidden');
+        screenHome.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
